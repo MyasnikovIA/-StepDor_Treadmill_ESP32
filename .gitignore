@@ -6,6 +6,7 @@ target/
 
 ### IntelliJ IDEA ###
 StepDor_Android/.idea
+StepDorDesktop/.idea
 .idea
 .idea/modules.xml
 .idea/jarRepositories.xml
