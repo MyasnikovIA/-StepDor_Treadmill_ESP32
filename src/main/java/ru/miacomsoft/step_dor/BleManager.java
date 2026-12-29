@@ -48,6 +48,7 @@ public class BleManager {
     private GattTransport transport;
     private final AtomicBoolean connected = new AtomicBoolean(false);
     private final AtomicBoolean connecting = new AtomicBoolean(false);
+    private volatile boolean simulating = false;
 
     public BleManager(BleListener listener) {
         this.listener = listener;
@@ -72,6 +73,61 @@ public class BleManager {
         t.start();
     }
 
+    /** Подключено ли устройство или запущена симуляция. */
+    public boolean isConnected() {
+        return connected.get();
+    }
+
+    /** Идёт ли сейчас поиск/подключение. */
+    public boolean isBusy() {
+        return connecting.get();
+    }
+
+    /** Работает ли виртуальный датчик. */
+    public boolean isSimulating() {
+        return simulating && connected.get();
+    }
+
+    /**
+     * Запуск виртуального датчика без ESP32.
+     * Аналог долгого нажатия на кнопку подключения в Android-версии.
+     */
+    public void startSimulation() {
+        if (connected.get()) {
+            emitStatus("Сначала отключитесь от ESP32", true);
+            return;
+        }
+        if (!connecting.compareAndSet(false, true)) {
+            emitStatus("Подключение уже выполняется...", false);
+            return;
+        }
+
+        Thread t = new Thread(() -> {
+            try {
+                transport = new SimulationTransport();
+                simulating = true;
+                installCallbacks();
+                transport.connect();
+                connected.set(transport.isConnected());
+
+                try {
+                    SensorConfig cfg = SensorConfig.fromString(transport.readConfig());
+                    if (listener != null) listener.onConfigLoaded(cfg);
+                } catch (Exception e) {
+                    emitStatus("Настройки не прочитаны: " + e.getMessage(), true);
+                }
+            } catch (Exception e) {
+                connected.set(false);
+                simulating = false;
+                emitStatus("Ошибка симуляции: " + e.getMessage(), true);
+            } finally {
+                connecting.set(false);
+            }
+        }, "ble-sim-start");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** Отправить настройки в ESP32 (в фоне). */
     public void writeConfig(SensorConfig cfg) {
         if (!connected.get() || transport == null) {
@@ -89,6 +145,7 @@ public class BleManager {
             if (transport != null) transport.disconnect();
         } catch (Exception ignored) {}
         connected.set(false);
+        simulating = false;
     }
 
     /** Публичная отправка статуса для Main/других классов. */
@@ -116,27 +173,8 @@ public class BleManager {
                 transport = new SerialPortTransport();
             }
 
-            transport.setCallback(new GattCallback() {
-                @Override
-                public void onConnected(String deviceName) {
-                    connected.set(true);
-                    emitStatus("Подключено: " + deviceName, false);
-                }
-                @Override
-                public void onDisconnected(String reason) {
-                    connected.set(false);
-                    emitStatus("Отключено" + (reason != null && !reason.isEmpty() ? ": " + reason : ""), true);
-                }
-                @Override
-                public void onNotification(byte[] data) {
-                    TelemetryData td = TelemetryData.parse(new String(data, StandardCharsets.UTF_8));
-                    if (listener != null) listener.onTelemetry(td);
-                }
-                @Override
-                public void onError(String message) {
-                    emitStatus("Ошибка BLE: " + message, true);
-                }
-            });
+            simulating = transport instanceof SimulationTransport;
+            installCallbacks();
 
             transport.connect();
             connected.set(transport.isConnected());
@@ -150,10 +188,37 @@ public class BleManager {
             }
         } catch (Exception e) {
             connected.set(false);
+            simulating = false;
             emitStatus("Ошибка подключения: " + e.getMessage(), true);
         } finally {
             connecting.set(false);
         }
+    }
+
+    private void installCallbacks() {
+        transport.setCallback(new GattCallback() {
+            @Override
+            public void onConnected(String deviceName) {
+                connected.set(true);
+                simulating = transport instanceof SimulationTransport;
+                emitStatus("Подключено: " + deviceName, false);
+            }
+            @Override
+            public void onDisconnected(String reason) {
+                connected.set(false);
+                simulating = false;
+                emitStatus("Отключено" + (reason != null && !reason.isEmpty() ? ": " + reason : ""), true);
+            }
+            @Override
+            public void onNotification(byte[] data) {
+                TelemetryData td = TelemetryData.parse(new String(data, StandardCharsets.UTF_8));
+                if (listener != null) listener.onTelemetry(td);
+            }
+            @Override
+            public void onError(String message) {
+                emitStatus("Ошибка BLE: " + message, true);
+            }
+        });
     }
 
     private void doWriteConfig(SensorConfig cfg) {
@@ -173,11 +238,12 @@ public class BleManager {
         }
     }
 
-    private void disconnect() {
+    public void disconnect() {
         try {
             if (transport != null) transport.disconnect();
         } catch (Exception ignored) {}
         connected.set(false);
+        simulating = false;
         emitStatus("Отключено", false);
     }
 
