@@ -1,0 +1,33 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Базовая тема: тёмная терминальная схема Java-версии, без ActionBar. -->
+    <style name="Base.Theme.StepDor_Android" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/fg_green</item>
+        <item name="colorOnPrimary">@color/world_bg</item>
+        <item name="colorSecondary">@color/fg_green</item>
+        <item name="colorOnSecondary">@color/world_bg</item>
+        <item name="colorAccent">@color/fg_green</item>
+        <item name="colorControlActivated">@color/fg_green</item>
+        <item name="colorControlNormal">@color/fg_green</item>
+        <item name="colorControlHighlight">#5500FF00</item>
+        <item name="colorSurface">@color/dialog_bg</item>
+        <item name="colorOnSurface">@color/fg_green</item>
+        <item name="colorOnSurfaceVariant">@color/val_green</item>
+        <item name="colorOutline">@color/fg_green</item>
+        <item name="colorSurfaceContainer">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerLow">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/dialog_bg</item>
+        <item name="colorError">@color/error_red</item>
+        <item name="colorOnError">@color/world_bg</item>
+        <item name="android:colorBackground">@color/world_bg</item>
+        <item name="android:windowBackground">@color/world_bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <style name="Theme.StepDor_Android" parent="Base.Theme.StepDor_Android" />
+</resources>

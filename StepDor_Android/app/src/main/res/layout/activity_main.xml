@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/world_bg"
+    tools:context=".MainActivity">
+
+    <ru.miacomsoft.stepdor_android.World3DView
+        android:id="@+id/world3d"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <!-- ==================== HUD / TELEMETRY ==================== -->
+        <LinearLayout
+            android:id="@+id/hudPanel"
+            style="@style/StepDorPanel"
+            android:layout_width="@dimen/hud_panel_width"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/panel_margin"
+            android:layout_marginTop="@dimen/panel_margin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                style="@style/StepDorHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/header_telemetry" />
+
+            <LinearLayout
+                style="@style/StepDorDataRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_rpm" />
+
+                <TextView
+                    android:id="@+id/lblRpm"
+                    style="@style/StepDorValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/default_rpm" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/StepDorDataRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_speed" />
+
+                <TextView
+                    android:id="@+id/lblKmh"
+                    style="@style/StepDorValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/default_speed_kmh" />
+
+                <TextView
+                    style="@style/StepDorSuffix"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/unit_kmh" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/StepDorDataRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_distance" />
+
+                <TextView
+                    android:id="@+id/lblDist"
+                    style="@style/StepDorValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/default_distance" />
+
+                <TextView
+                    style="@style/StepDorSuffix"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/unit_m" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="6dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnConnect"
+                style="@style/StepDorButton"
+                android:text="@string/btn_connect" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="6dp" />
+
+            <TextView
+                android:id="@+id/lblStatus"
+                style="@style/StepDorStatus"
+                android:text="@string/status_checking" />
+        </LinearLayout>
+
+        <!-- ==================== НАСТРОЙКИ ==================== -->
+        <LinearLayout
+            android:id="@+id/cfgPanel"
+            style="@style/StepDorPanel"
+            android:layout_width="@dimen/cfg_panel_width"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_margin"
+            android:layout_marginEnd="@dimen/panel_margin"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                style="@style/StepDorHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/header_settings" />
+
+            <LinearLayout
+                style="@style/StepDorConfigRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/label_blades" />
+
+                <EditText
+                    android:id="@+id/inBlades"
+                    style="@style/StepDorInput"
+                    android:inputType="number"
+                    android:text="@string/default_blades" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/StepDorConfigRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/label_diameter" />
+
+                <EditText
+                    android:id="@+id/inDiam"
+                    style="@style/StepDorInput"
+                    android:inputType="numberDecimal"
+                    android:text="@string/default_diameter" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/StepDorConfigRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/label_debounce" />
+
+                <EditText
+                    android:id="@+id/inDeb"
+                    style="@style/StepDorInput"
+                    android:inputType="number"
+                    android:text="@string/default_debounce" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/StepDorConfigRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    style="@style/StepDorLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/label_pin" />
+
+                <EditText
+                    android:id="@+id/inPin"
+                    style="@style/StepDorInput"
+                    android:inputType="number"
+                    android:text="@string/default_pin" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="6dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSave"
+                style="@style/StepDorButton"
+                android:text="@string/btn_save" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="4dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnReset"
+                style="@style/StepDorButton"
+                android:text="@string/btn_reset" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/debugHint"
+            style="@style/StepDorDebugHint"
+            android:layout_marginBottom="8dp"
+            android:text="@string/debug_hint"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Баннер каждых пройденных 1000 м -->
+        <TextView
+            android:id="@+id/distanceBanner"
+            style="@style/StepDorBanner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

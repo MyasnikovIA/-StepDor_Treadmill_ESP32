@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">BLE Wind Sensor 3D</string>
+
+    <string name="header_telemetry">=== TELEMETRY ===</string>
+    <string name="header_settings">=== НАСТРОЙКИ ===</string>
+
+    <string name="label_rpm">RPM:</string>
+    <string name="label_speed">Speed:</string>
+    <string name="label_distance">Distance:</string>
+    <string name="label_pulses">Pulses:</string>
+    <string name="unit_ms">m/s</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
+
+    <string name="label_blades">Лопастей:</string>
+    <string name="label_diameter">Диаметр (см):</string>
+    <string name="label_debounce">Антидребезг (мкс):</string>
+    <string name="label_pin">Пин датчика (GPIO):</string>
+
+    <string name="btn_connect">ПОДКЛЮЧИТЬ BLE</string>
+    <string name="btn_save">СОХРАНИТЬ В ESP32</string>
+    <string name="btn_reset">СБРОСИТЬ ДИСТАНЦИЮ</string>
+
+    <string name="status_checking">Проверка окружения...</string>
+    <string name="default_rpm">0.0</string>
+    <string name="default_speed_ms">0.000</string>
+    <string name="default_speed_kmh">0.00</string>
+    <string name="default_distance">0.000</string>
+    <string name="default_pulses">0</string>
+    <string name="default_blades">4</string>
+    <string name="default_diameter">5.0</string>
+    <string name="default_debounce">2000</string>
+    <string name="default_pin">4</string>
+
+    <string name="select_device_title">Выберите устройство</string>
+    <string name="simulation_option">Симуляция (без ESP32)</string>
+    <string name="unknown_device">Неизвестное устройство</string>
+
+    <string name="debug_hint">ОТЛАДКА: WASD / СТРЕЛКИ / ТЯНИТЕ МЫШЬЮ</string>
+    <string name="distance_banner">ПРОЙДЕНО: %1$d КМ</string>
+</resources>

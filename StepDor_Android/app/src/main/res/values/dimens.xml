@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="panel_margin">15dp</dimen>
+    <dimen name="panel_text_size">12sp</dimen>
+    <dimen name="hud_panel_width">250dp</dimen>
+    <dimen name="cfg_panel_width">285dp</dimen>
+    <dimen name="input_width">72dp</dimen>
+    <dimen name="input_height">28dp</dimen>
+    <dimen name="button_height">32dp</dimen>
+</resources>

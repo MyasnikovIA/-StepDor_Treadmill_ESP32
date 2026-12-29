@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Цветовая схема Java-версии (terminal green) -->
+    <color name="world_bg">#FF000500</color>
+    <color name="fg_green">#FF00FF00</color>
+    <color name="val_green">#FF88FF88</color>
+    <color name="panel_bg">#C8001400</color>
+    <color name="panel_border">#FF00FF00</color>
+    <color name="button_bg">#FF003311</color>
+    <color name="button_bg_pressed">#FF005522</color>
+    <color name="input_bg">#FF000100</color>
+    <color name="input_border">#FF00AA00</color>
+    <color name="status_yellow">#FFFFFF00</color>
+    <color name="error_red">#FFFF5555</color>
+    <color name="dialog_bg">#FF001400</color>
+    <color name="debug_hint">#B300FF00</color>
+</resources>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="StepDorPanel">
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/panel_bg</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="StepDorHeader">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorDataRow">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">22dp</item>
+    </style>
+
+    <style name="StepDorLabel">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorValue">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/val_green</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_marginStart">4dp</item>
+    </style>
+
+    <style name="StepDorSuffix">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_marginStart">4dp</item>
+    </style>
+
+    <style name="StepDorConfigRow">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">28dp</item>
+    </style>
+
+    <style name="StepDorInput">
+        <item name="android:layout_width">@dimen/input_width</item>
+        <item name="android:layout_height">@dimen/input_height</item>
+        <item name="android:background">@drawable/input_bg</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:textColorHighlight">#5500FF00</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:imeOptions">actionDone</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:background">@drawable/button_bg</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorStatus">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/panel_text_size</item>
+        <item name="android:textColor">@color/status_yellow</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorDebugHint">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/debug_hint</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="StepDorBanner">
+        <item name="android:background">@drawable/banner_bg</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/fg_green</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">28dp</item>
+        <item name="android:paddingEnd">28dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:elevation">4dp</item>
+    </style>
+
+</resources>

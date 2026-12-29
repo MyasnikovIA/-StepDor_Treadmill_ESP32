@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serial Wind Sensor 3D</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #000; font-family: monospace; color: #0f0; }
+  #canvas-container { width: 100vw; height: 100vh; }
+  .panel {
+    position: absolute; top: 15px; padding: 12px 16px;
+    background: rgba(0, 20, 0, 0.78); border: 1px solid #0f0;
+    border-radius: 8px; font-size: 13px; box-shadow: 0 0 12px rgba(0,255,0,0.3);
+    max-width: 45vw;
+  }
+  #hud { left: 15px; min-width: 230px; }
+  #cfg { right: 15px; min-width: 220px; }
+  .val { color: #8f8; font-weight: bold; }
+  button {
+    background: #031; color: #0f0; border: 1px solid #0f0;
+    padding: 6px 10px; cursor: pointer; border-radius: 4px; margin-top: 6px;
+    width: 100%; font-family: monospace;
+  }
+  button:hover { background: #052; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  input {
+    width: 90px; background: #010; color: #0f0;
+    border: 1px solid #0a0; padding: 3px; font-family: monospace;
+  }
+  label { display: flex; justify-content: space-between; margin: 4px 0; align-items: center; }
+  .status { margin-top: 8px; font-size: 12px; color: #ff0; white-space: pre-wrap; }
+  @media (max-width: 700px) {
+    .panel { font-size: 11px; padding: 8px 10px; max-width: 46vw; }
+    #hud { left: 6px; top: 6px; min-width: 160px; }
+    #cfg { right: 6px; top: 6px; min-width: 150px; }
+    input { width: 58px; }
+  }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="hud" class="panel">
+  <div>=== TELEMETRY ===</div>
+  <div>RPM: <span id="rpm" class="val">0.0</span></div>
+  <div>Speed: <span id="spd" class="val">0.000</span> m/s</div>
+  <div>Speed: <span id="kmh" class="val">0.00</span> km/h</div>
+  <div>Distance: <span id="dist" class="val">0.000</span> m</div>
+  <div>Pulses: <span id="pulses" class="val">0</span></div>
+  <button id="connectBtn">ПОДКЛЮЧИТЬ COM-ПОРТ</button>
+  <div class="status" id="status">Проверка окружения...</div>
+</div>
+
+<div id="cfg" class="panel">
+  <div>=== НАСТРОЙКИ ===</div>
+  <label>Лопастей: <input id="inBlades" type="number" value="4" min="1" max="64"></label>
+  <label>Диаметр (см): <input id="inDiam" type="number" step="0.1" value="5.0"></label>
+  <label>Антидребезг (мкс): <input id="inDeb" type="number" step="100" value="2000"></label>
+  <label>Пин датчика (GPIO): <input id="inPin" type="number" value="4" min="0" max="33"></label>
+  <button id="saveBtn">СОХРАНИТЬ В ESP32</button>
+  <button id="resetBtn">СБРОСИТЬ ДИСТАНЦИЮ</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ================= Web Serial =================
+const BAUD_RATE = 115200;
+
+let port = null;
+let writer = null;
+let reader = null;
+let connected = false;
+
+let targetSpeed = 0;
+let currentSpeed = 0;
+
+const statusEl = document.getElementById("status");
+const connectBtn = document.getElementById("connectBtn");
+
+function checkEnvironment() {
+  if (!window.isSecureContext) {
+    statusEl.textContent = "❌ Нужен HTTPS или localhost.\nОткройте через http://localhost или https:// (туннель).";
+    return false;
+  }
+  if (!("serial" in navigator)) {
+    statusEl.textContent = "❌ Браузер не поддерживает Web Serial API.\nИспользуйте Google Chrome или Microsoft Edge на ПК.";
+    return false;
+  }
+  statusEl.textContent = "Готово. Нажмите «ПОДКЛЮЧИТЬ COM-ПОРТ» и выберите COM-порт ESP32 (ESP32SPP или USB).";
+  return true;
+}
+
+checkEnvironment();
+
+connectBtn.onclick = async () => {
+  if (connected) {
+    await disconnectSerial();
+    return;
+  }
+  if (!checkEnvironment()) return;
+
+  try {
+    statusEl.textContent = "Выбор COM-порта...";
+    port = await navigator.serial.requestPort();
+
+    statusEl.textContent = "Открытие порта @ " + BAUD_RATE + " бод...";
+    await port.open({ baudRate: BAUD_RATE });
+
+    const textEncoder = new TextEncoderStream();
+    textEncoder.readable.pipeTo(port.writable).catch(() => {});
+    writer = textEncoder.writable.getWriter();
+
+    const textDecoder = new TextDecoderStream();
+    port.readable.pipeTo(textDecoder.writable).catch(() => {});
+    reader = textDecoder.readable.getReader();
+
+    connected = true;
+    connectBtn.textContent = "ОТКЛЮЧИТЬ";
+    statusEl.textContent = "Подключено. Запрос текущих настроек (GETCFG)...";
+
+    // Запрашиваем текущие настройки у ESP32
+    await sendLine("GETCFG");
+
+    // Запускаем чтение строк
+    readLoop();
+  } catch (e) {
+    console.error(e);
+    statusEl.textContent = "Ошибка подключения: " + e.message;
+    await disconnectSerial();
+  }
+};
+
+async function disconnectSerial() {
+  connected = false;
+  connectBtn.textContent = "ПОДКЛЮЧИТЬ COM-ПОРТ";
+
+  try { if (reader) { await reader.cancel(); reader = null; } } catch (e) {}
+  try { if (writer) { await writer.close(); writer = null; } } catch (e) {}
+  try { if (port)   { await port.close(); port = null; } } catch (e) {}
+
+  targetSpeed = 0;
+  statusEl.textContent = "Отключено";
+}
+
+async function sendLine(str) {
+  if (!writer) {
+    statusEl.textContent = "Порт не открыт";
+    return false;
+  }
+  try {
+    await writer.write(str + "\n");
+    return true;
+  } catch (e) {
+    statusEl.textContent = "Ошибка записи: " + e.message;
+    return false;
+  }
+}
+
+async function readLoop() {
+  let buffer = "";
+  try {
+    while (connected && reader) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        buffer += value;
+        let idx;
+        while ((idx = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, idx).replace(/\r$/, "").trim();
+          buffer = buffer.slice(idx + 1);
+          if (line.length > 0) handleLine(line);
+        }
+      }
+    }
+  } catch (e) {
+    if (connected) {
+      console.error(e);
+      statusEl.textContent = "Ошибка чтения: " + e.message;
+    }
+  } finally {
+    if (connected) {
+      await disconnectSerial();
+    }
+  }
+}
+
+function handleLine(line) {
+  console.log("[SERIAL]", line);
+
+  if (line.startsWith("RPM=")) {
+    onTelemetryLine(line);
+  } else if (line.startsWith("B=") || line.startsWith("OK")) {
+    parseAndFillConfig(line);
+    statusEl.textContent = "Настройки синхронизированы";
+  } else {
+    statusEl.textContent = "ESP32: " + line;
+  }
+}
+
+function onTelemetryLine(line) {
+  const map = {};
+  line.split(";").forEach(p => {
+    const [k, v] = p.split("=");
+    if (k && v !== undefined) map[k] = parseFloat(v);
+  });
+  if (map.RPM !== undefined) document.getElementById("rpm").textContent = map.RPM.toFixed(1);
+  if (map.SPD !== undefined) {
+    document.getElementById("spd").textContent = map.SPD.toFixed(3);
+    targetSpeed = map.SPD;
+  }
+  if (map.KMH !== undefined) document.getElementById("kmh").textContent = map.KMH.toFixed(2);
+  if (map.DIST !== undefined) document.getElementById("dist").textContent = map.DIST.toFixed(3);
+  if (map.PULSES !== undefined) document.getElementById("pulses").textContent = map.PULSES;
+}
+
+function parseAndFillConfig(str) {
+  str.split(";").forEach(p => {
+    const [k, v] = p.split("=");
+    if (k === "B") document.getElementById("inBlades").value = v;
+    if (k === "D") document.getElementById("inDiam").value = v;
+    if (k === "U") document.getElementById("inDeb").value = v;
+    if (k === "P") document.getElementById("inPin").value = v;
+  });
+}
+
+async function sendConfig(resetFlag = 0) {
+  if (!connected) {
+    alert("Сначала подключитесь к COM-порту ESP32");
+    return;
+  }
+  const cmd = `B=${inBlades.value};D=${inDiam.value};U=${inDeb.value};P=${inPin.value};R=${resetFlag}`;
+  const ok = await sendLine(cmd);
+  if (ok) {
+    statusEl.textContent = resetFlag
+      ? "Команда сброса дистанции отправлена"
+      : "Настройки отправлены";
+  }
+}
+
+document.getElementById("saveBtn").onclick = () => sendConfig(0);
+document.getElementById("resetBtn").onclick = () => sendConfig(1);
+
+// ================= Three.js 3D сцена =================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000500);
+scene.fog = new THREE.FogExp2(0x000500, 0.025);
+
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(0, 1.8, 8);
+camera.lookAt(0, 1.2, -20);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+// Зелёный сетчатый пол
+const gridCell = 2;
+const gridSize = 200;
+const grid = new THREE.GridHelper(gridSize, gridSize / gridCell, 0x00ff00, 0x005500);
+grid.position.y = 0;
+scene.add(grid);
+
+// Вертикальные маркеры вдоль трассы
+const pillars = [];
+const pillarMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+for (let i = 0; i < 20; i++) {
+  const geo = new THREE.BoxGeometry(0.15, 2.5, 0.15);
+  const mesh = new THREE.Mesh(geo, pillarMat);
+  const side = (i % 2 === 0) ? -1 : 1;
+  mesh.position.set(side * 4.5, 1.25, -i * 8);
+  scene.add(mesh);
+  pillars.push(mesh);
+}
+
+// Крыльчатка — слева внизу
+const rotor = new THREE.Group();
+rotor.position.set(-1.9, 0.85, 5.2);
+rotor.scale.set(0.75, 0.75, 0.75);
+
+const hub = new THREE.Mesh(
+  new THREE.SphereGeometry(0.18, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0x00ff00 })
+);
+rotor.add(hub);
+
+for (let i = 0; i < 4; i++) {
+  const blade = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.9, 0.05),
+    new THREE.MeshBasicMaterial({ color: 0x00aa55 })
+  );
+  blade.position.y = 0.55;
+  const arm = new THREE.Group();
+  arm.add(blade);
+  arm.rotation.z = (Math.PI / 2) * i;
+  rotor.add(arm);
+}
+scene.add(rotor);
+
+// Анимация
+let lastTime = performance.now();
+let rotorAngle = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  currentSpeed += (targetSpeed - currentSpeed) * Math.min(dt * 5, 1);
+
+  const move = currentSpeed * dt;
+  grid.position.z = (grid.position.z + move) % gridCell;
+
+  pillars.forEach(p => {
+    p.position.z += move;
+    if (p.position.z > 10) p.position.z -= 20 * 8;
+  });
+
+  rotorAngle += currentSpeed * dt * 4;
+  rotor.rotation.z = rotorAngle;
+
+  camera.position.y = 1.8 + Math.sin(now * 0.002) * 0.05 * Math.min(currentSpeed, 1);
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
